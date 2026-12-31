@@ -1,7 +1,10 @@
 "use client";
 
+import Image from "next/image";
+import blisters from "@/public/images/blister-packs.jpg";
 import Link from "next/link";
-import { ArrowRight, Boxes, CircleCheck, CircleSlash, Info, PackageCheck, Plus, QrCode, RefreshCw, Store, TriangleAlert } from "lucide-react";
+import { ArrowRight, CircleCheck, Info, Plus, RefreshCw, TriangleAlert } from "lucide-react";
+import { MedicineBottle, Medicines, Pharmacy, Pills2, QrCode, StockOut } from "healthicons-react/outline";
 import { PageHeader, Panel } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -23,10 +26,10 @@ export function Overview() {
   const overdue = now !== null && now - Date.parse(published.publishedAt) > 7 * 86_400_000;
 
   const kpis = [
-    ["Total Medicines", counts.total, Boxes, "text-brand-blue bg-blue-50", "All entries in your inventory"],
-    ["Medicines In Stock", counts.in, PackageCheck, "text-success bg-green-50", `Above ${settings.lowStockThreshold} units`],
-    ["Low Stock Medicines", counts.low, TriangleAlert, "text-warning bg-amber-50", `1 to ${settings.lowStockThreshold} units`],
-    ["Out of Stock Medicines", counts.out, CircleSlash, "text-destructive bg-red-50", "Zero units or marked unavailable"],
+    ["Total Medicines", counts.total, Medicines, "text-brand-blue bg-blue-50", "All entries in your inventory"],
+    ["Medicines In Stock", counts.in, MedicineBottle, "text-success bg-green-50", `Above ${settings.lowStockThreshold} units`],
+    ["Low Stock Medicines", counts.low, Pills2, "text-warning bg-amber-50", `1 to ${settings.lowStockThreshold} units`],
+    ["Out of Stock Medicines", counts.out, StockOut, "text-destructive bg-red-50", "Zero units or marked unavailable"],
   ] as const;
 
   return (
@@ -36,12 +39,19 @@ export function Overview() {
         <Button asChild><Link href="/dashboard/weekly-updates"><RefreshCw />Publish update</Link></Button>
       </PageHeader>
 
+      <div className="relative isolate mb-4 overflow-hidden rounded-2xl bg-slate-900 p-5 text-white sm:p-7">
+        <Image src={blisters} alt="" fill sizes="(min-width: 1024px) 900px, 100vw" placeholder="blur" className="-z-10 object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/95 via-teal-950/85 to-teal-900/30" />
+        <p className="text-sm text-teal-200">Your digital counter</p>
+        <p className="mt-1 max-w-md font-display text-xl font-semibold sm:text-2xl">Keep stock current and customers informed.</p>
+      </div>
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {kpis.map(([label, value, Icon, tone, hint], i) => (
           <div key={label} style={{ animationDelay: `${i * 60}ms` }} className="animate-in rounded-2xl border bg-card fill-mode-both duration-500 fade-in slide-in-from-bottom-2">
-            <Link href="/dashboard/inventory" className="block h-full rounded-2xl p-4 transition-shadow hover:shadow-md sm:p-5">
+            <Link href="/dashboard/inventory" className="lift block h-full rounded-2xl border border-transparent p-4 sm:p-5">
               <div className="flex items-start justify-between gap-2">
-                <span className={cn("grid size-9 place-items-center rounded-lg", tone)}><Icon className="size-4" aria-hidden /></span>
+                <span className={cn("grid size-12 place-items-center rounded-xl", tone)}><Icon className="size-7" aria-hidden /></span>
                 <Tooltip>
                   <TooltipTrigger asChild><span aria-label={hint}><Info className="size-4 text-slate-300" /></span></TooltipTrigger>
                   <TooltipContent>{hint}</TooltipContent>
@@ -92,7 +102,7 @@ export function Overview() {
       <Panel title="Quick actions" className="mt-4">
         <div className="grid gap-2 sm:grid-cols-3">
           <Button asChild variant="outline" size="lg"><Link href="/dashboard/inventory"><Plus />Manage medicines</Link></Button>
-          <Button asChild variant="outline" size="lg"><Link href="/dashboard/profile"><Store />Edit profile</Link></Button>
+          <Button asChild variant="outline" size="lg"><Link href="/dashboard/profile"><Pharmacy />Edit profile</Link></Button>
           <Button asChild variant="outline" size="lg"><Link href="/dashboard/qr-code"><QrCode />QR standee</Link></Button>
         </div>
       </Panel>

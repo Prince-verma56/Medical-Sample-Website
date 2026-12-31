@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CalendarCheck, Info, PackageSearch, Search, X } from "lucide-react";
+import { CategoryIcon } from "@/components/shared/category-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -69,8 +70,8 @@ export function MedicineAvailability({ snapshot, settings }: { snapshot: Snapsho
       {results.length ? (
         <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((m) => (
-            <li key={m.id} className="flex flex-col rounded-xl border bg-card p-4 transition-shadow hover:shadow-md hover:shadow-slate-900/5">
-              <p className="font-semibold">{m.name}</p>
+            <li key={m.id} className="lift flex flex-col rounded-xl border bg-card p-4">
+              <div className="flex items-center gap-3"><CategoryIcon category={m.category} /><p className="font-semibold">{m.name}</p></div>
               <dl className="mt-2 mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm [&_dt]:text-muted-foreground">
                 {settings.showBrand && <><dt>Brand</dt><dd>{m.brand}</dd></>}
                 {settings.showGeneric && <><dt>Generic</dt><dd>{m.generic}</dd></>}

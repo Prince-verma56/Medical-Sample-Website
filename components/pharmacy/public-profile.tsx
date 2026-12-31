@@ -1,7 +1,10 @@
 "use client";
 
+import Image from "next/image";
+import pillStrips from "@/public/images/pill-strips.jpg";
 import Link from "next/link";
-import { ArrowLeft, Clock, FileBadge, FlaskConical, MapPin, Navigation, PackageSearch, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Clock, FlaskConical, MapPin, Navigation, PackageSearch, Phone } from "lucide-react";
+import { Doctor, ICertificatePaper } from "healthicons-react/outline";
 import { MedicineAvailability } from "@/components/pharmacy/medicine-availability";
 import { ProfileSkeleton } from "@/components/pharmacy/profile-skeleton";
 import { LogoMark } from "@/components/shared/logo";
@@ -17,7 +20,7 @@ function Photo({ pharmacist }: { pharmacist: Pharmacist }) {
     <img src={pharmacist.photo} alt={`Photograph of ${pharmacist.name}`} className="size-28 rounded-2xl border object-cover" />
   ) : (
     <div role="img" aria-label="Photograph placeholder" className="grid size-28 place-items-center rounded-2xl border border-dashed bg-muted text-center text-muted-foreground">
-      <span><UserRound className="mx-auto size-9" aria-hidden /><span className="mt-1 block text-[10px]">Photo placeholder</span></span>
+      <span><Doctor className="mx-auto size-12" aria-hidden /><span className="mt-1 block text-[10px]">Photo placeholder</span></span>
     </div>
   );
 }
@@ -54,17 +57,22 @@ export function PublicProfile() {
       </div>
 
       <header className="border-b bg-card">
-        <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 sm:py-10">
-          <div className="flex items-start gap-4">
-            <LogoMark className="size-14 rounded-2xl sm:size-16" />
-            <div className="min-w-0">
+        <div aria-hidden className="relative h-36 overflow-hidden sm:h-56">
+          <Image src={pillStrips} alt="" fill sizes="100vw" loading="eager" fetchPriority="high" placeholder="blur" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-teal-900/80 via-teal-800/45 to-blue-900/30" />
+        </div>
+        <div className="mx-auto max-w-5xl px-4 pb-7 sm:px-6 sm:pb-10">
+          <div className="relative -mt-8 flex items-end gap-4 sm:-mt-10">
+            <span className="rounded-2xl bg-card p-2 shadow-md ring-4 ring-card"><LogoMark className="size-16 sm:size-20" /></span>
+            <div className="min-w-0 translate-y-1">
+              <p className="mb-1 inline-block rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-medium text-primary ring-1 ring-primary/20">Demo pharmacy</p>
               <h1 className="text-2xl font-semibold tracking-tight break-words sm:text-4xl">{profile.name}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{profile.type === "hospital" ? "Hospital / In-patient Pharmacy" : "Retail Pharmacy"} · Digital pharmacy information profile</p>
-            </div>
+              </div>
           </div>
+          <p className="mt-3 text-sm text-muted-foreground">{profile.type === "hospital" ? "Hospital / In-patient Pharmacy" : "Retail Pharmacy"} · Digital pharmacy information profile</p>
           <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
             {([[MapPin, "Address", `${profile.address}, ${profile.city}`], [Phone, "Contact", profile.phone], [Clock, "Opening hours", profile.openingHours]] as const).map(([Icon, label, value]) => (
-              <li key={label} className="flex gap-3 rounded-xl border bg-background p-3.5">
+              <li key={label} className="lift flex gap-3 rounded-xl border bg-background p-3.5">
                 <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0"><span className="block text-xs text-muted-foreground">{label}</span><span className="font-medium break-words">{value}</span></span>
               </li>
@@ -81,11 +89,11 @@ export function PublicProfile() {
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border bg-card p-5">
-              <h3 className="mb-2 flex items-center gap-2 font-semibold"><FileBadge className="size-4 text-primary" aria-hidden />Drug licence</h3>
+              <h3 className="mb-2 flex items-center gap-2 font-semibold"><ICertificatePaper className="size-7 text-primary" aria-hidden />Drug licence</h3>
               <Rows items={[["Licence number", profile.licenceNumber], ["Licence holder", profile.licenceHolder], ["Valid until", formatDate(profile.licenceValidUntil)]]} />
             </div>
             <div className="rounded-2xl border bg-card p-5">
-              <h3 className="mb-4 flex items-center gap-2 font-semibold"><UserRound className="size-4 text-primary" aria-hidden />Registered pharmacist</h3>
+              <h3 className="mb-4 flex items-center gap-2 font-semibold"><Doctor className="size-7 text-primary" aria-hidden />Registered pharmacist</h3>
               <div className="flex flex-col items-center gap-3 text-center">
                 <Photo pharmacist={pharmacist} />
                 <div><p className="text-lg font-semibold">{pharmacist.name || initials(profile.name)}</p><p className="text-sm text-primary">{pharmacist.designation}</p></div>

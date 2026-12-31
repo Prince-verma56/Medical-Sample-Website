@@ -5,6 +5,7 @@ import { Hero } from "@/components/landing/hero";
 import { DashboardPreview, HowItWorks } from "@/components/landing/how-and-preview";
 import { Navbar } from "@/components/landing/navbar";
 import { Problem, Solution } from "@/components/landing/problem-solution";
+import { PortalZoom } from "@/components/motion/portal-zoom";
 import { SmoothScroll } from "@/components/shared/smooth-scroll";
 
 export default function Home() {
@@ -14,11 +15,12 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Benefits />
         <Problem />
         <Solution />
+        <PortalZoom />
         <HowItWorks />
         <DashboardPreview />
-        <Benefits />
         <Faq />
         <Contact />
         <FinalCta />

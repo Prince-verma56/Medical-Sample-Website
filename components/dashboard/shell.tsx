@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Boxes, Building2, ExternalLink, LayoutDashboard, Menu, QrCode, RefreshCw, Settings, Store, type LucideIcon } from "lucide-react";
+import { ExternalLink, Menu, Settings } from "lucide-react";
+import { Calendar, ChartBar, Hospital, Medicines, Pharmacy, QrCode } from "healthicons-react/outline";
 import { Logo } from "@/components/shared/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,13 +16,13 @@ import { initials } from "@/lib/format";
 import { getPendingChanges } from "@/lib/inventory";
 import { cn } from "@/lib/utils";
 
-const NAV: [string, string, LucideIcon][] = [
-  ["Overview", "/dashboard", LayoutDashboard],
-  ["Pharmacy Profile", "/dashboard/profile", Store],
-  ["Medicine Inventory", "/dashboard/inventory", Boxes],
-  ["Weekly Stock Updates", "/dashboard/weekly-updates", RefreshCw],
+const NAV: [string, string, React.ComponentType<{ className?: string }>][] = [
+  ["Overview", "/dashboard", ChartBar],
+  ["Pharmacy Profile", "/dashboard/profile", Pharmacy],
+  ["Medicine Inventory", "/dashboard/inventory", Medicines],
+  ["Weekly Stock Updates", "/dashboard/weekly-updates", Calendar],
   ["QR Code", "/dashboard/qr-code", QrCode],
-  ["Hospital Pricing", "/dashboard/hospital-pricing", Building2],
+  ["Hospital Pricing", "/dashboard/hospital-pricing", Hospital],
   ["Settings", "/dashboard/settings", Settings],
 ];
 
@@ -41,8 +42,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             return (
               <li key={href}>
                 <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                  className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", active ? "bg-teal-50 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                  <Icon className="size-4" aria-hidden />
+                  className={cn("group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all hover:translate-x-0.5", active ? "bg-teal-50 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                  <Icon className="size-5 transition-transform group-hover:scale-110" />
                   <span className="flex-1">{label}</span>
                   {href.endsWith("weekly-updates") && pending > 0 && (
                     <span className="rounded-full bg-amber-100 px-1.5 text-xs text-amber-800" aria-label={`${pending} unpublished changes`}>{pending}</span>
@@ -87,13 +88,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <Button asChild variant="ghost" size="icon" aria-label="View public page"><Link href={PUBLIC_PATH}><ExternalLink /></Link></Button>
       </header>
       <main data-print-reset className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {hydrated ? children : (
+        {!hydrated && (
           <div aria-busy="true" aria-label="Loading dashboard" className="grid gap-4">
             <Skeleton className="h-12 w-64" />
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}</div>
             <Skeleton className="h-80" />
           </div>
         )}
+        {/* Pages stay in the tree for Next.js prerendering; hidden until browser data is loaded. */}
+        <div hidden={!hydrated}>{children}</div>
       </main>
     </div>
   );

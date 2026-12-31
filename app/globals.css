@@ -53,7 +53,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 7s ease-in-out infinite;
@@ -70,7 +71,8 @@
   * { @apply border-border outline-ring/50; }
   html { scroll-padding-top: 5rem; }
   body { @apply bg-background text-foreground font-sans antialiased; }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { text-wrap: balance; font-family: var(--font-display), var(--font-sans), sans-serif; }
+  ::selection { background: #99f6e4; color: #0f172a; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,12 +85,110 @@
   }
 }
 
+@utility link-underline {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat;
+  padding-block: 2px;
+  transition: background-size 0.3s ease, color 0.2s ease;
+  &:hover, &:focus-visible, &[aria-current] { background-size: 100% 2px; }
+}
+
+@utility lift {
+  transition: translate 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  &:hover { translate: 0 -4px; box-shadow: 0 18px 40px -18px rgb(15 118 110 / 0.28); border-color: rgb(15 118 110 / 0.35); }
+}
+
+@utility bg-grid {
+  background-image: linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 70% at 50% 30%, black, transparent);
+}
+
+.page-enter { animation: fade 0.45s ease both; }
+@keyframes fade { from { opacity: 0; } }
+
+/* Silk page: a curtain that sweeps away when moving between site areas. */
+.silk-curtain {
+  position: fixed;
+  inset: -12vh 0 0 0;
+  z-index: 100;
+  pointer-events: none;
+  animation: curtain 1s cubic-bezier(0.76, 0, 0.18, 1) forwards;
+}
+.silk-curtain + .silk-curtain { animation-delay: 0.09s; }
+@keyframes curtain { to { transform: translateY(-115%); visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) { .silk-curtain { display: none; } }
+@media print { .silk-curtain { display: none !important; } }
+
+/* Phones: card groups become a swipeable row instead of a long stack. */
+@media (max-width: 767px) {
+  .swipe {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 1.5rem;
+    scrollbar-width: none;
+  }
+  .swipe > * { flex: 0 0 82%; scroll-snap-align: start; }
+}
+
+/* Mask reveal for the first screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .unmask { animation: unmask 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes unmask {
+  from { clip-path: inset(0 0 100% 0); translate: 0 40px; }
+  to { clip-path: inset(-10% -5% -15% -5%); translate: 0 0; }
+}
+
+/*
+ * Scroll-driven motion. It is tied to scroll position by the browser itself, so
+ * nothing waits for a script, and browsers without support just show the content.
+ */
+@property --ink { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .mask-reveal { animation: unmask linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .parallax { animation: parallax linear both; animation-timeline: view(); animation-range: cover; }
+    .draw { animation: draw linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .ink {
+      mask-image:
+        radial-gradient(circle at 18% 35%, #000 var(--ink), transparent calc(var(--ink) * 1.18)),
+        radial-gradient(circle at 78% 68%, #000 calc(var(--ink) * 0.85), transparent var(--ink)),
+        radial-gradient(circle at 62% 12%, #000 calc(var(--ink) * 0.65), transparent calc(var(--ink) * 0.8)),
+        radial-gradient(circle at 36% 92%, #000 calc(var(--ink) * 0.55), transparent calc(var(--ink) * 0.7));
+      animation: ink linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+@keyframes reveal { from { opacity: 0.15; transform: translateY(48px) scale(0.97); } }
+@keyframes parallax { from { transform: translateY(-7%) scale(1.16); } to { transform: translateY(7%) scale(1.16); } }
+@keyframes draw { from { scale: 0 1; } }
+@keyframes ink { from { --ink: 12%; } to { --ink: 130%; } }
+
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* FAQ answers open smoothly where the browser supports it. */
+.faq { interpolate-size: allow-keywords; }
+.faq::details-content { block-size: 0; overflow: clip; transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete; }
+.faq[open]::details-content { block-size: auto; }
+
 @page standee { size: A4 portrait; margin: 0; }
 
 @media print {
   html, body { background: #fff !important; min-height: 0 !important; }
-  [data-print-hide], [data-sonner-toaster] { display: none !important; }
-  [data-print-reset] { margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; display: block !important; }
+  html:has(.standee), html:has(.standee) body { height: 296mm; overflow: hidden; }
+  [data-print-hide], [data-sonner-toaster], nextjs-portal { display: none !important; }
+  [data-print-reset] { margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; display: block !important; border: 0 !important; background: none !important; }
   .standee {
     page: standee;
     width: 210mm !important;
